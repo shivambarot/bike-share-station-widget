@@ -1,13 +1,15 @@
-# Bike Share Station Widget
+# Bike Share Toronto Widget (unofficial)
 
-An Android home screen widget that shows how many **bikes** and **docks** are available at the bike share stations you choose. It updates every time you unlock your phone.
+An Android home screen widget for **Bike Share Toronto**. It shows how many **bikes** and **docks** are available at the Toronto stations you choose, and updates every time you unlock your phone.
+
+This is an independent project, not an official Bike Share Toronto app.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/widget-dark.png">
   <img src="docs/widget-light.png" width="420" alt="Widget listing Union Station, City Hall and Ferry Terminal, each with its number of available bikes and docks">
 </picture>
 
-It starts with three well-known Toronto stations. You can change them in the app, and it also works with many other cities.
+It starts with Union Station, City Hall and the Ferry Terminal, and you can change them in the app. It can also be set up for [other cities](#another-city).
 
 ## Features
 
@@ -16,7 +18,7 @@ It starts with three well-known Toronto stations. You can change them in the app
 - Lets you shorten station names to fit.
 - Follows the phone's light or dark theme and can be resized.
 - Keeps the last numbers and says "Offline" when there is no connection.
-- Has no account, ads, tracking or API key. It only contacts the bike share system you choose.
+- Has no account, ads, tracking or API key. It only contacts Bike Share Toronto's data feed, or the other system you choose.
 
 ## Requirements
 
