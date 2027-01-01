@@ -23,27 +23,19 @@ It starts with Union Station, City Hall and the Ferry Terminal, and you can chan
 ## Requirements
 
 - A phone with Android 7.0 or later. Unlock updates were tested on Android 16 (Samsung Galaxy S23 FE) and Android 17 (emulator).
-- To build it: JDK 17 or later and the Android SDK with platform 36. [Android Studio](https://developer.android.com/studio) includes both.
 
 ## Install
 
-There is no ready-made download yet, so you build the app yourself.
+**[Download the APK](https://github.com/shivambarot/bike-share-station-widget/releases/latest/download/bike-share-toronto-widget.apk)**, or see [all releases](https://github.com/shivambarot/bike-share-station-widget/releases).
 
-1. Download or clone this repository.
-2. On the phone, turn on [USB debugging](https://developer.android.com/studio/debug/dev-options), then connect it to the computer.
-3. Open the project in Android Studio and press **Run**. Or use a terminal:
-
-   ```
-   ./gradlew :app:assembleDebug
-   adb install -r app/build/outputs/apk/debug/app-debug.apk
-   ```
-
-   On Windows, use `.\gradlew.bat`. Outside Android Studio, set `JAVA_HOME` to your JDK and `ANDROID_HOME` to your Android SDK.
-4. Keep the phone unlocked. Google Play Protect may ask about the app, because it does not know it.
-5. Open **Bike Share Widget** on the phone and tap **Add a widget to the home screen**.
-6. Tap **Allow updates on unlock**. Samsung phones need this, and others may too.
+1. Open the link on your phone and open the downloaded file. Android will ask you to allow your browser to install apps.
+2. Google Play Protect may warn you, because the app is not from Google Play and it does not know it. Samsung's **Auto Blocker** stops installs from outside an app store while it is on. Only continue if you are comfortable with that; you can also [build the app yourself](#build-it-yourself).
+3. Open **Bike Share Widget** and tap **Add a widget to the home screen**.
+4. Tap **Allow updates on unlock**. Samsung phones need this, and others may too.
 
 Android may say the app was built for an older version. That is expected; see [How it works](#how-it-works).
+
+The app does not update itself. To update, download the new APK and install it over the old one; your stations are kept.
 
 ## Choose your stations
 
@@ -95,7 +87,28 @@ Each update downloads the system's `station_status` feed, about 13 KB for Toront
 
 To ship different default stations, edit the `DEFAULT_` values in `WidgetConfig.java`. Colours are in `res/values/styles.xml` and `res/values-night/colors.xml`.
 
+## Build it yourself
+
+You need JDK 17 or later and the Android SDK with platform 36. [Android Studio](https://developer.android.com/studio) includes both.
+
+1. Download or clone this repository.
+2. On the phone, turn on [USB debugging](https://developer.android.com/studio/debug/dev-options), then connect it to the computer and keep it unlocked.
+3. Open the project in Android Studio and press **Run**. Or use a terminal:
+
+   ```
+   ./gradlew :app:assembleDebug
+   adb install -r app/build/outputs/apk/debug/app-debug.apk
+   ```
+
+   On Windows, use `.\gradlew.bat`. Outside Android Studio, set `JAVA_HOME` to your JDK and `ANDROID_HOME` to your Android SDK.
+
+A version you build is signed with your own key, so it cannot be installed over the downloaded one. Uninstall that first.
+
 Run the tests with `./gradlew :app:testDebugUnitTest`.
+
+### Release signing
+
+`./gradlew :app:assembleRelease` signs the APK if a `keystore.properties` file in the project folder gives `storeFile`, `storePassword`, `keyAlias` and `keyPassword`. Git ignores that file and key files, so they stay out of the repository.
 
 ## Data and credits
 
