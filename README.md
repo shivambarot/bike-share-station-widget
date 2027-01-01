@@ -100,3 +100,7 @@ Run the tests with `./gradlew :app:testDebugUnitTest`.
 Toronto station data comes from Bike Share Toronto through [City of Toronto Open Data](https://open.toronto.ca/dataset/bike-share-toronto/). Contains information licensed under the Open Government Licence – Toronto. Other systems have their own terms.
 
 This is an independent project. It is not affiliated with Bike Share Toronto, the City of Toronto or any other operator.
+
+## License
+
+[MIT](LICENSE). You can use, change and share the code as long as you keep the copyright notice. The station data has its own terms, described above.
