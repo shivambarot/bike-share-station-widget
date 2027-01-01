@@ -1,0 +1,102 @@
+# Bike Share Station Widget
+
+An Android home screen widget that shows how many **bikes** and **docks** are available at the bike share stations you choose. It updates every time you unlock your phone.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/widget-dark.png">
+  <img src="docs/widget-light.png" width="420" alt="Widget listing Union Station, City Hall and Ferry Terminal, each with its number of available bikes and docks">
+</picture>
+
+It starts with three well-known Toronto stations. You can change them in the app, and it also works with many other cities.
+
+## Features
+
+- Shows one to six stations per widget. You can add several widgets, each with its own stations.
+- Updates when you unlock the phone, or when you tap the widget.
+- Lets you shorten station names to fit.
+- Follows the phone's light or dark theme and can be resized.
+- Keeps the last numbers and says "Offline" when there is no connection.
+- Has no account, ads, tracking or API key. It only contacts the bike share system you choose.
+
+## Requirements
+
+- A phone with Android 7.0 or later. Unlock updates were tested on Android 16 (Samsung Galaxy S23 FE) and Android 17 (emulator).
+- To build it: JDK 17 or later and the Android SDK with platform 36. [Android Studio](https://developer.android.com/studio) includes both.
+
+## Install
+
+There is no ready-made download yet, so you build the app yourself.
+
+1. Download or clone this repository.
+2. On the phone, turn on [USB debugging](https://developer.android.com/studio/debug/dev-options), then connect it to the computer.
+3. Open the project in Android Studio and press **Run**. Or use a terminal:
+
+   ```
+   ./gradlew :app:assembleDebug
+   adb install -r app/build/outputs/apk/debug/app-debug.apk
+   ```
+
+   On Windows, use `.\gradlew.bat`. Outside Android Studio, set `JAVA_HOME` to your JDK and `ANDROID_HOME` to your Android SDK.
+4. Keep the phone unlocked. Google Play Protect may ask about the app, because it does not know it.
+5. Open **Bike Share Widget** on the phone and tap **Add a widget to the home screen**.
+6. Tap **Allow updates on unlock**. Samsung phones need this, and others may too.
+
+Android may say the app was built for an older version. That is expected; see [How it works](#how-it-works).
+
+## Choose your stations
+
+<img src="docs/choose-stations.png" width="270" alt="Settings screen with the chosen stations at the top and a search for more below">
+
+Open the app and tap **Change stations**. On Android 12 or later you can also touch and hold the widget and choose its settings.
+
+- Search by street or place, and tap a station to add it.
+- Edit a name to change how it appears on the widget.
+- Tap ✕ to remove a station.
+- Tap **Save**.
+
+### Another city
+
+The widget reads [GBFS](https://gbfs.org), the open format that many bike share systems publish. At the bottom of the settings screen, enter the address of the system's main GBFS file and tap **Load stations**. MobilityData keeps a [list of systems](https://github.com/MobilityData/gbfs/blob/master/systems.csv) with their addresses, in the "Auto-Discovery URL" column.
+
+| System | Address |
+| --- | --- |
+| Bike Share Toronto (default) | `https://tor.publicbikesystem.net/ube/gbfs/v1/` |
+| Citi Bike, New York | `https://gbfs.lyft.com/gbfs/2.3/bkn/gbfs.json` |
+| BIXI, Montréal | `https://gbfs.velobixi.com/gbfs/gbfs.json` |
+
+Toronto and New York were tested in the app. Systems that need an API key are not supported.
+
+## Troubleshooting
+
+**It does not update when I unlock.** The phone is probably blocking the app in the background. Open the app and tap **Allow updates on unlock**, or open Settings > Apps > Bike Share Widget > Battery and choose **Unrestricted**.
+
+**It says "Offline" just after unlocking.** The connection took too long to come back. Tap the widget to try again.
+
+**A station shows a dash.** The system did not report a number for it. If it stays that way, the station may have been removed, so choose another.
+
+**Installing fails with `INSTALL_FAILED_VERIFICATION_FAILURE`.** Play Protect asked about the app and got no answer. Unlock the phone, install again, and answer the prompt.
+
+## How it works
+
+Android tells apps when the phone is unlocked through a broadcast called `USER_PRESENT`. Apps built for Android 8 or later only receive it while they are already running, which would need a permanent notification. This app sets `targetSdk` to 25 instead, so Android starts it on unlock and it stops again a few seconds later. The trade-offs are the "older version" message and that it cannot be published on Google Play this way.
+
+Each update downloads the system's `station_status` feed, about 13 KB for Toronto.
+
+| File | What it does |
+| --- | --- |
+| `BikeWidget.java` | Draws the widget and handles unlocks and taps |
+| `WidgetConfig.java` | Saves each widget's stations and last numbers, and holds the defaults |
+| `Gbfs.java` | Reads GBFS versions 1, 2 and 3 |
+| `Http.java` | Downloads the feeds |
+| `StationPickerActivity.java` | The settings screen |
+| `MainActivity.java` | The app's first screen |
+
+To ship different default stations, edit the `DEFAULT_` values in `WidgetConfig.java`. Colours are in `res/values/styles.xml` and `res/values-night/colors.xml`.
+
+Run the tests with `./gradlew :app:testDebugUnitTest`.
+
+## Data and credits
+
+Toronto station data comes from Bike Share Toronto through [City of Toronto Open Data](https://open.toronto.ca/dataset/bike-share-toronto/). Contains information licensed under the Open Government Licence – Toronto. Other systems have their own terms.
+
+This is an independent project. It is not affiliated with Bike Share Toronto, the City of Toronto or any other operator.

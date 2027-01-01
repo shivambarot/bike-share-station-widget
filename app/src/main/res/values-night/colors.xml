@@ -1,0 +1,7 @@
+<resources>
+    <bool name="light_theme">false</bool>
+    <color name="bg">#1F2023</color>
+    <color name="text">#F1F1F3</color>
+    <color name="muted">#AEB2B8</color>
+    <color name="bike">#5FD68F</color>
+</resources>

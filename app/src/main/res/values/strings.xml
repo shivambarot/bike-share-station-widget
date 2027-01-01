@@ -1,0 +1,35 @@
+<resources>
+    <string name="app_name">Bike Share Widget</string>
+    <string name="bikes">Bikes</string>
+    <string name="docks">Docks</string>
+    <string name="updating">Updating…</string>
+    <string name="never">Not updated yet</string>
+    <string name="failed">Offline · %1$s</string>
+
+    <string name="main_help">Shows available bikes and docks at the stations you choose. It updates each time you unlock the phone, or when you tap it.</string>
+    <string name="add_button">Add a widget to the home screen</string>
+    <string name="edit">Change stations: %1$s</string>
+
+    <string name="battery_help">Some phones, including Samsung, stop the widget from updating when you unlock. Allowing it to run in the background fixes that. It runs only for a few seconds each time.</string>
+    <string name="battery_button">Allow updates on unlock</string>
+
+    <string name="picker_title">Widget stations</string>
+    <string name="your_stations">On this widget (tap a name to shorten it)</string>
+    <string name="label_hint">Name on the widget</string>
+    <string name="remove">Remove %1$s</string>
+    <string name="add_stations">Add stations</string>
+    <string name="search">Search by street or place</string>
+    <string name="tap_to_add">Tap a station to add it.</string>
+    <string name="more">Showing %1$d of %2$d. Type to narrow the list.</string>
+    <string name="none">No matching stations.</string>
+    <string name="too_many">A widget can show up to %1$d stations.</string>
+    <string name="choose_one">Choose at least one station.</string>
+    <string name="loading">Loading stations…</string>
+    <string name="load_failed">Could not load stations. Check the connection and the address below, then tap Load stations.</string>
+    <string name="other_city">Another city</string>
+    <string name="other_city_help">Enter the address of that system\'s GBFS file. Changing system clears the stations above.</string>
+    <string name="system_hint">https://…/gbfs.json</string>
+    <string name="need_https">The address must start with https://</string>
+    <string name="load">Load stations</string>
+    <string name="save">Save</string>
+</resources>
