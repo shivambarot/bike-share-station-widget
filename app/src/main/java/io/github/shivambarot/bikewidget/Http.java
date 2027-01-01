@@ -9,6 +9,13 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 
 final class Http {
+    /** The server answered and said no, so asking again straight away will not help. */
+    static final class Refused extends IOException {
+        Refused(int code) {
+            super("HTTP " + code);
+        }
+    }
+
     private Http() {}
 
     /** Downloads text, giving up at the deadline (in SystemClock.elapsedRealtime time). */
@@ -19,7 +26,9 @@ final class Http {
         http.setReadTimeout(Math.min(4000, left));
         http.setUseCaches(false);
         try {
-            if (http.getResponseCode() != 200) throw new IOException("HTTP " + http.getResponseCode());
+            int code = http.getResponseCode();
+            if (code >= 400 && code < 500) throw new Refused(code);
+            if (code != 200) throw new IOException("HTTP " + code);
             ByteArrayOutputStream out = new ByteArrayOutputStream();
             try (InputStream in = http.getInputStream()) {
                 byte[] buffer = new byte[16384];

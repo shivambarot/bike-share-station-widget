@@ -4,11 +4,13 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import java.text.Normalizer;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 /**
@@ -19,10 +21,13 @@ final class Gbfs {
     static final class Station {
         final String id;
         final String name;
+        /** The name as used for searching. */
+        final String key;
 
         Station(String id, String name) {
             this.id = id;
             this.name = name;
+            this.key = searchKey(name);
         }
     }
 
@@ -39,6 +44,11 @@ final class Gbfs {
     }
 
     private Gbfs() {}
+
+    /** Lower case and without accents, so "metro" finds "Métro". */
+    static String searchKey(String text) {
+        return Normalizer.normalize(text, Normalizer.Form.NFD).replaceAll("\\p{M}", "").toLowerCase(Locale.ROOT).trim();
+    }
 
     /** Finds a feed such as "station_status" in a system's main gbfs.json. */
     static String feedUrl(String discovery, String feed) throws JSONException {

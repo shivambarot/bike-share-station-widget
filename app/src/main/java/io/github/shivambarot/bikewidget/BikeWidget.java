@@ -6,16 +6,21 @@ import android.appwidget.AppWidgetProvider;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
+import android.os.Bundle;
 import android.os.SystemClock;
 import android.text.format.DateUtils;
 import android.util.Log;
+import android.util.TypedValue;
 import android.widget.RemoteViews;
 
 import org.json.JSONArray;
+import org.json.JSONException;
 import org.json.JSONObject;
 
+import java.io.IOException;
 import java.util.Date;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 /** Draws the widgets and refreshes them on unlock, on tap, and after a change in settings. */
@@ -24,8 +29,16 @@ public class BikeWidget extends AppWidgetProvider {
     private static final String ACTION_REFRESH = "io.github.shivambarot.bikewidget.REFRESH";
     /** Android may stop a receiver after about 10 seconds, so give up before that. */
     private static final long BUDGET_MS = 8500;
+    /** Feeds are only refreshed every 10 seconds or so, so a second download sooner brings nothing new. */
+    private static final long FRESH_MS = 10000;
+    /** Taps made during a failing update arrive right after it. They should not each start another one. */
+    private static final long AFTER_FAILURE_MS = 1000;
+
+    /** When the last failed update ended, in SystemClock.elapsedRealtime time. 0 if none. */
+    private static volatile long lastFailure;
 
     static void requestRefresh(Context context) {
+        lastFailure = 0;
         context.sendBroadcast(refreshIntent(context));
     }
 
@@ -43,13 +56,28 @@ public class BikeWidget extends AppWidgetProvider {
         String action = intent.getAction();
         Log.i(TAG, "Received " + action);
         if (Intent.ACTION_USER_PRESENT.equals(action)) {
-            refresh(context);
+            if (!upToDate(context)) refresh(context);
         } else if (ACTION_REFRESH.equals(action)) {
+            if (upToDate(context)) return;
             for (int id : widgetIds(context)) draw(context, id, context.getString(R.string.updating));
             refresh(context);
         } else {
             super.onReceive(context, intent);
         }
+    }
+
+    private static boolean upToDate(Context context) {
+        if (lastFailure != 0 && SystemClock.elapsedRealtime() - lastFailure < AFTER_FAILURE_MS) return true;
+        for (int id : widgetIds(context)) {
+            long age = System.currentTimeMillis() - WidgetConfig.lastCounts(context, id).optLong("time");
+            if (age < 0 || age > FRESH_MS) return false;
+        }
+        return true;
+    }
+
+    @Override
+    public void onAppWidgetOptionsChanged(Context context, AppWidgetManager manager, int id, Bundle options) {
+        draw(context, id, null); // the text size depends on the widget's height
     }
 
     @Override
@@ -74,14 +102,15 @@ public class BikeWidget extends AppWidgetProvider {
                 // Widgets for the same system share one download. Null means it failed.
                 Map<String, Map<String, Gbfs.Count>> downloads = new HashMap<>();
                 for (int id : ids) {
-                    WidgetConfig config = WidgetConfig.load(app, id);
-                    if (!downloads.containsKey(config.status)) {
-                        downloads.put(config.status, downloadWithRetry(config.status, deadline));
-                    }
-                    Map<String, Gbfs.Count> counts = downloads.get(config.status);
+                    String status = WidgetConfig.load(app, id).status;
+                    if (!downloads.containsKey(status)) downloads.put(status, downloadWithRetry(status, deadline));
+                    Map<String, Gbfs.Count> counts = downloads.get(status);
+                    WidgetConfig config = WidgetConfig.load(app, id); // may have changed during the download
+                    if (!config.status.equals(status)) continue; // saving the change started its own refresh
                     if (counts != null) config.saveCounts(app, id, counts);
                     draw(app, id, counts != null ? null : app.getString(R.string.failed, lastUpdated(app, id)));
                 }
+                lastFailure = downloads.containsValue(null) ? SystemClock.elapsedRealtime() : 0;
             } finally {
                 pending.finish();
             }
@@ -95,7 +124,10 @@ public class BikeWidget extends AppWidgetProvider {
                 Map<String, Gbfs.Count> counts = Gbfs.counts(Http.get(url, deadline));
                 Log.i(TAG, "Updated");
                 return counts;
-            } catch (Exception e) {
+            } catch (Http.Refused | JSONException e) {
+                Log.w(TAG, "Update failed, not retrying: " + e);
+                return null;
+            } catch (IOException e) {
                 Log.w(TAG, "Update failed: " + e);
             }
             if (deadline - SystemClock.elapsedRealtime() < 2000) return null;
@@ -108,18 +140,41 @@ public class BikeWidget extends AppWidgetProvider {
         JSONObject saved = WidgetConfig.lastCounts(context, widgetId);
         RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.widget);
         views.removeAllViews(R.id.rows);
-        for (Gbfs.Station station : WidgetConfig.load(context, widgetId).stations) {
+        List<Gbfs.Station> stations = WidgetConfig.load(context, widgetId).stations;
+        float fontScale = context.getResources().getConfiguration().fontScale;
+        float header = Math.min(12 * fontScale, 16);
+        for (int view : new int[]{R.id.updated, R.id.bikes_head, R.id.docks_head}) textSize(views, view, header);
+        // Shrink the rows' text when many stations share a short widget.
+        int height = AppWidgetManager.getInstance(context).getAppWidgetOptions(widgetId)
+                .getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT);
+        float fits = height == 0 ? 20 : Math.max(9, (height - 20 - header * 1.35f) / stations.size() / 1.35f);
+        for (Gbfs.Station station : stations) {
             JSONArray count = saved.optJSONArray(station.id);
             RemoteViews row = new RemoteViews(context.getPackageName(), R.layout.widget_row);
             row.setTextViewText(R.id.name, station.name);
             row.setTextViewText(R.id.bikes, number(count, 0));
             row.setTextViewText(R.id.docks, number(count, 1));
+            textSize(row, R.id.name, Math.min(15 * fontScale, fits));
+            textSize(row, R.id.bikes, Math.min(Math.min(20 * fontScale, 26), fits));
+            textSize(row, R.id.docks, Math.min(Math.min(20 * fontScale, 26), fits));
+            row.setContentDescription(R.id.row, context.getString(R.string.row_spoken, station.name,
+                    spoken(context, count, 0), spoken(context, count, 1)));
             views.addView(R.id.rows, row);
         }
         views.setTextViewText(R.id.updated, note != null ? note : lastUpdated(context, widgetId));
         views.setOnClickPendingIntent(android.R.id.background, PendingIntent.getBroadcast(context, 0,
                 refreshIntent(context), PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
         AppWidgetManager.getInstance(context).updateAppWidget(widgetId, views);
+    }
+
+    private static void textSize(RemoteViews views, int view, float dp) {
+        views.setTextViewTextSize(view, TypedValue.COMPLEX_UNIT_DIP, dp);
+    }
+
+    /** For screen readers, which would otherwise read two bare numbers. */
+    private static String spoken(Context context, JSONArray count, int index) {
+        String n = number(count, index);
+        return n.equals("–") ? context.getString(R.string.unknown) : n;
     }
 
     private static String number(JSONArray count, int index) {

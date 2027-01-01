@@ -6,43 +6,45 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="24dp">
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="16dp"
-            android:text="@string/main_help"
-            android:textSize="16sp" />
+        android:paddingStart="20dp"
+        android:paddingTop="32dp"
+        android:paddingEnd="20dp"
+        android:paddingBottom="24dp">
+        <TextView style="@style/Title" android:text="@string/app_name" />
+        <TextView style="@style/Body" android:text="@string/main_help" />
+        <LinearLayout android:id="@+id/start" style="@style/Card">
+            <TextView style="@style/Section" android:text="@string/start_title" />
+            <TextView style="@style/Body" android:lineSpacingExtra="2dp" android:text="@string/start_steps" />
+        </LinearLayout>
         <LinearLayout
             android:id="@+id/widgets"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical" />
-        <Button
-            android:id="@+id/add"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/add_button"
-            android:textAllCaps="false"
-            android:visibility="gone" />
-        <LinearLayout
-            android:id="@+id/battery"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
-            android:orientation="vertical"
-            android:visibility="gone">
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="@string/battery_help"
-                android:textSize="16sp" />
-            <Button
-                android:id="@+id/allow"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="@string/battery_button"
-                android:textAllCaps="false" />
+        <Button android:id="@+id/add" style="@style/Primary" android:text="@string/add_button" android:visibility="gone" />
+        <LinearLayout android:id="@+id/battery" style="@style/Card" android:visibility="gone">
+            <TextView style="@style/Section" android:text="@string/battery_title" />
+            <TextView style="@style/Body" android:text="@string/battery_help" />
+            <Button android:id="@+id/allow" style="@style/Primary" android:text="@string/battery_button" />
         </LinearLayout>
+        <TextView android:id="@+id/allowed" style="@style/Body" android:layout_marginTop="16dp" android:gravity="center" android:text="@string/battery_allowed" android:visibility="gone" />
+        <LinearLayout style="@style/Card">
+            <TextView style="@style/Section" android:text="@string/reading_title" />
+            <TextView style="@style/Term" android:text="@string/bikes" android:textColor="@color/bike" />
+            <TextView style="@style/Meaning" android:text="@string/reading_bikes" />
+            <TextView style="@style/Term" android:text="@string/docks" />
+            <TextView style="@style/Meaning" android:text="@string/reading_docks" />
+            <TextView style="@style/Term" android:text="@string/reading_time_title" />
+            <TextView style="@style/Meaning" android:text="@string/reading_time" />
+            <TextView style="@style/Term" android:text="@string/reading_offline_title" />
+            <TextView style="@style/Meaning" android:text="@string/reading_offline" />
+            <TextView style="@style/Term" android:text="@string/reading_dash_title" />
+            <TextView style="@style/Meaning" android:text="@string/reading_dash" />
+        </LinearLayout>
+        <LinearLayout style="@style/Card">
+            <TextView style="@style/Section" android:text="@string/tips_title" />
+            <TextView style="@style/Body" android:lineSpacingExtra="2dp" android:text="@string/tips" />
+        </LinearLayout>
+        <TextView style="@style/Body" android:layout_marginTop="20dp" android:text="@string/about" android:textSize="13sp" />
     </LinearLayout>
 </ScrollView>

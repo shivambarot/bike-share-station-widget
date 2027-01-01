@@ -15,7 +15,7 @@ It starts with Union Station, City Hall and the Ferry Terminal, and you can chan
 
 - Shows one to six stations per widget. You can add several widgets, each with its own stations.
 - Updates when you unlock the phone, or when you tap the widget.
-- Lets you shorten station names to fit.
+- Lets you shorten station names to fit, and shrinks the text when many stations share a small widget.
 - Follows the phone's light or dark theme and can be resized.
 - Keeps the last numbers and says "Offline" when there is no connection.
 - Has no account, ads, tracking or API key. It only contacts Bike Share Toronto's data feed, or the other system you choose.
@@ -24,14 +24,32 @@ It starts with Union Station, City Hall and the Ferry Terminal, and you can chan
 
 - A phone with Android 7.0 or later. Unlock updates were tested on Android 16 (Samsung Galaxy S23 FE) and Android 17 (emulator).
 
+## Reading the widget
+
+| On the widget | What it means |
+| --- | --- |
+| **Bikes** | Bikes you can take right now, e-bikes included |
+| **Docks** | Empty spots where you can return a bike |
+| Time in the corner | When the numbers were last updated |
+| "Offline" and a time | The update did not get through, so these are the last numbers, from that time |
+| A dash (–) | The station has not reported a number |
+
 ## Install
 
-**[Download the APK](https://github.com/shivambarot/bike-share-station-widget/releases/latest/download/bike-share-toronto-widget.apk)**, or see [all releases](https://github.com/shivambarot/bike-share-station-widget/releases).
+You do not need to be a developer. It takes a few minutes, all on your phone.
 
-1. Open the link on your phone and open the downloaded file. Android will ask you to allow your browser to install apps.
-2. Google Play Protect may warn you, because the app is not from Google Play and it does not know it. Samsung's **Auto Blocker** stops installs from outside an app store while it is on. Only continue if you are comfortable with that; you can also [build the app yourself](#build-it-yourself).
-3. Open **Bike Share Widget** and tap **Add a widget to the home screen**.
-4. Tap **Allow updates on unlock**. Samsung phones need this, and others may too.
+1. On your Android phone, **[download the app (APK)](https://github.com/shivambarot/bike-share-station-widget/releases/latest/download/bike-share-toronto-widget.apk)**. An APK is an Android app file.
+2. Open the downloaded file. You can find it in your browser's downloads or in the Files app.
+3. Android will ask you to allow your browser to install apps. Allow it, go back, and tap **Install**. You can turn this off again afterwards.
+4. Google Play Protect may warn you, because the app does not come from Google Play and it does not know it. Samsung's **Auto Blocker** stops such installs while it is on. Only continue if you are comfortable with that. All the code is here to read, and you can [build the app yourself](#build-it-yourself) instead.
+
+Then set it up:
+
+<img src="docs/get-started.png" width="270" alt="The app's first screen, with three steps to get started and buttons for adding a widget and allowing updates on unlock">
+
+1. Open **Bike Share Widget** and tap **Add a widget to the home screen**.
+2. Go back to the app, tap **Allow updates on unlock**, and choose **Allow**. Without this, many phones, including Samsung, stop the widget from updating when you unlock.
+3. Tap **Change stations** to choose your own.
 
 Android may say the app was built for an older version. That is expected; see [How it works](#how-it-works).
 
@@ -74,7 +92,7 @@ Toronto and New York were tested in the app. Systems that need an API key are no
 
 Android tells apps when the phone is unlocked through a broadcast called `USER_PRESENT`. Apps built for Android 8 or later only receive it while they are already running, which would need a permanent notification. This app sets `targetSdk` to 25 instead, so Android starts it on unlock and it stops again a few seconds later. The trade-offs are the "older version" message and that it cannot be published on Google Play this way.
 
-Each update downloads the system's `station_status` feed, about 13 KB for Toronto.
+Each update downloads the system's `station_status` feed, about 13 KB for Toronto. If the connection is not back yet, it tries again for up to 8.5 seconds. Numbers less than 10 seconds old are not downloaded again.
 
 | File | What it does |
 | --- | --- |

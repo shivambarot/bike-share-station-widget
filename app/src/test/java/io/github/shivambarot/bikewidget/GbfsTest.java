@@ -52,6 +52,11 @@ public class GbfsTest {
         check(c.get("nodocks"), 6, Gbfs.Count.UNKNOWN);
     }
 
+    @Test
+    public void searchIgnoresCaseAndAccents() {
+        assertEquals("metro cote-des-neiges", Gbfs.searchKey(" Métro Côte-des-Neiges "));
+    }
+
     private static void check(Gbfs.Count count, int bikes, int docks) {
         assertEquals(bikes, count.bikes);
         assertEquals(docks, count.docks);

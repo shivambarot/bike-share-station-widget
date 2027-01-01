@@ -18,7 +18,7 @@
         </activity>
         <activity
             android:name=".StationPickerActivity"
-            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|uiMode"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
             android:exported="true"
             android:label="@string/picker_title"
             android:windowSoftInputMode="adjustResize|stateHidden">

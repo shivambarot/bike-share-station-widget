@@ -6,15 +6,20 @@
     <string name="never">Not updated yet</string>
     <string name="failed">Offline · %1$s</string>
 
-    <string name="main_help">Shows available bikes and docks at the stations you choose. It updates each time you unlock the phone, or when you tap it.</string>
+    <string name="main_help">See how many bikes and docks are free at your Bike Share Toronto stations, right on your home screen. The numbers update each time you unlock your phone.</string>
     <string name="add_button">Add a widget to the home screen</string>
-    <string name="edit">Change stations: %1$s</string>
+    <string name="add_another">Add another widget</string>
+    <string name="on_home_screen">On your home screen</string>
+    <string name="edit">Change stations</string>
 
-    <string name="battery_help">Some phones, including Samsung, stop the widget from updating when you unlock. Allowing it to run in the background fixes that. It runs only for a few seconds each time.</string>
+    <string name="battery_title">Updates on unlock</string>
+    <string name="battery_allowed">✓ Updates on unlock are allowed</string>
+    <string name="battery_help">To save battery, many phones, including Samsung, stop apps from starting when you unlock. Then the widget would only update when you tap it.\n\nTap the button and choose Allow. The app runs for a few seconds after each unlock, then stops.</string>
     <string name="battery_button">Allow updates on unlock</string>
 
     <string name="picker_title">Widget stations</string>
-    <string name="your_stations">On this widget (tap a name to shorten it)</string>
+    <string name="your_stations">On this widget</string>
+    <string name="your_stations_help">Tap a name to change how it appears on the widget. Tap ✕ to remove a station.</string>
     <string name="label_hint">Name on the widget</string>
     <string name="remove">Remove %1$s</string>
     <string name="add_stations">Add stations</string>
@@ -25,11 +30,28 @@
     <string name="too_many">A widget can show up to %1$d stations.</string>
     <string name="choose_one">Choose at least one station.</string>
     <string name="loading">Loading stations…</string>
-    <string name="load_failed">Could not load stations. Check the connection and the address below, then tap Load stations.</string>
+    <string name="load_failed">Could not load stations. Check the connection and the address under Another city, then tap Load stations.</string>
     <string name="other_city">Another city</string>
-    <string name="other_city_help">Enter the address of that system\'s GBFS file. Changing system clears the stations above.</string>
+    <string name="other_city_help">The widget can show other bike share systems too. Enter the address of the system\'s GBFS file, the open format that many cities publish. Changing system clears the stations above.</string>
     <string name="system_hint">https://…/gbfs.json</string>
     <string name="need_https">The address must start with https://</string>
     <string name="load">Load stations</string>
+    <string name="added">Added %1$s</string>
     <string name="save">Save</string>
+    <string name="start_title">Get started</string>
+    <string name="start_steps">1. Tap <b>Add a widget to the home screen</b> below. If there is no such button, touch and hold an empty part of your home screen, then look under Widgets.\n\n2. Come back here and tap <b>Allow updates on unlock</b>.\n\n3. Tap <b>Change stations</b> to choose your own. The widget starts with three Toronto examples.</string>
+    <string name="reading_title">Reading the widget</string>
+    <string name="reading_bikes">Bikes you can take right now, e-bikes included.</string>
+    <string name="reading_docks">Empty spots where you can return a bike. If it says 0, you cannot return one there right now.</string>
+    <string name="reading_time_title">Time in the corner</string>
+    <string name="reading_time">When the numbers were last updated.</string>
+    <string name="reading_offline_title">Offline</string>
+    <string name="reading_offline">The update did not get through, so you see the last numbers and the time they are from. Tap the widget to try again.</string>
+    <string name="reading_dash_title">A dash (–)</string>
+    <string name="reading_dash">The station has not reported a number.</string>
+    <string name="tips_title">Good to know</string>
+    <string name="tips">• Tap the widget to update it at any time.\n• Touch and hold it to resize it. With more than three stations, make it taller so the text stays large.\n• A widget can show up to six stations, and you can add more than one widget.\n• Each update uses about 13 KB of data. There is no account, no ads and no tracking.</string>
+    <string name="about">Unofficial app, not affiliated with Bike Share Toronto. Station data: City of Toronto Open Data, or the other system you choose.</string>
+    <string name="row_spoken">%1$s: %2$s bikes, %3$s docks</string>
+    <string name="unknown">unknown</string>
 </resources>

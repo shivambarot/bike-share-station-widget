@@ -1,9 +1,17 @@
 <resources>
-    <bool name="light_theme">true</bool>
+    <!-- Widget colours, also used for the text in the app. -->
     <color name="bg">#FFFFFF</color>
     <color name="text">#1B1C1E</color>
     <color name="muted">#5F6368</color>
     <color name="bike">#00703C</color>
+    <!-- The app's screens. -->
+    <color name="page">#F4F5F4</color>
+    <color name="card">#FFFFFF</color>
+    <color name="outline">#C4C9C5</color>
+    <color name="accent">#00703C</color>
+    <color name="on_accent">#FFFFFF</color>
+    <color name="ripple">#33808080</color>
+    <bool name="light_bars">true</bool>
     <style name="Cell">
         <item name="android:layout_width">56dp</item>
         <item name="android:layout_height">wrap_content</item>
@@ -30,9 +38,73 @@
     <style name="Section">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
+        <item name="android:textSize">18sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/text</item>
+    </style>
+    <style name="Title" parent="Section"><item name="android:textSize">28sp</item></style>
+    <style name="Body">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">8dp</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:textColor">@color/muted</item>
+    </style>
+    <style name="Term" parent="Body">
+        <item name="android:layout_marginTop">12dp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/text</item>
+    </style>
+    <style name="Meaning" parent="Body"><item name="android:layout_marginTop">2dp</item></style>
+    <style name="Card">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
         <item name="android:layout_marginTop">16dp</item>
+        <item name="android:background">@drawable/card</item>
+        <item name="android:orientation">vertical</item>
+        <item name="android:padding">20dp</item>
+    </style>
+    <style name="Primary">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">16dp</item>
+        <item name="android:background">@drawable/button_primary</item>
+        <item name="android:gravity">center</item>
+        <item name="android:minHeight">52dp</item>
+        <item name="android:paddingStart">20dp</item>
+        <item name="android:paddingEnd">20dp</item>
+        <item name="android:paddingTop">12dp</item>
+        <item name="android:paddingBottom">12dp</item>
+        <item name="android:stateListAnimator">@null</item>
+        <item name="android:textAllCaps">false</item>
         <item name="android:textSize">16sp</item>
         <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/on_accent</item>
     </style>
-    <style name="AppTheme" parent="@android:style/Theme.DeviceDefault.Light.DarkActionBar" />
+    <style name="Secondary" parent="Primary">
+        <item name="android:background">@drawable/button_secondary</item>
+        <item name="android:textColor">@color/accent</item>
+    </style>
+    <style name="Field">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:background">@drawable/field</item>
+        <item name="android:minHeight">52dp</item>
+        <item name="android:paddingStart">16dp</item>
+        <item name="android:paddingEnd">16dp</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:textColor">@color/text</item>
+        <item name="android:textColorHint">@color/muted</item>
+        <item name="android:importantForAutofill">no</item>
+        <item name="android:singleLine">true</item>
+    </style>
+    <style name="AppTheme" parent="BaseTheme">
+        <item name="android:windowBackground">@color/page</item>
+        <item name="android:colorAccent">@color/accent</item>
+        <item name="android:statusBarColor">@color/page</item>
+        <item name="android:navigationBarColor">@color/page</item>
+        <item name="android:windowLightStatusBar">@bool/light_bars</item>
+        <item name="android:windowLightNavigationBar">@bool/light_bars</item>
+    </style>
+    <style name="BaseTheme" parent="@android:style/Theme.DeviceDefault.Light.NoActionBar" />
 </resources>

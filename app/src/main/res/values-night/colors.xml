@@ -1,7 +1,13 @@
 <resources>
-    <bool name="light_theme">false</bool>
     <color name="bg">#1F2023</color>
     <color name="text">#F1F1F3</color>
     <color name="muted">#AEB2B8</color>
     <color name="bike">#5FD68F</color>
+    <color name="page">#121315</color>
+    <color name="card">#1F2023</color>
+    <color name="outline">#4A4D52</color>
+    <color name="accent">#5FD68F</color>
+    <color name="on_accent">#06351D</color>
+    <bool name="light_bars">false</bool>
+    <style name="BaseTheme" parent="@android:style/Theme.DeviceDefault.NoActionBar" />
 </resources>

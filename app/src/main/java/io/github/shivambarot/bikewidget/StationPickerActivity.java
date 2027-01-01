@@ -11,12 +11,12 @@ import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.LinearLayout;
+import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 
 /** Settings for one widget: which bike share system, which stations, and what to call them. */
 public class StationPickerActivity extends Activity {
@@ -44,7 +44,9 @@ public class StationPickerActivity extends Activity {
             return;
         }
         setContentView(R.layout.picker);
-        config = WidgetConfig.load(this, widgetId);
+        // Kept when the phone switches between light and dark, so unsaved changes survive.
+        config = (WidgetConfig) getLastNonConfigurationInstance();
+        if (config == null) config = WidgetConfig.load(this, widgetId);
         system = findViewById(R.id.system);
         search = findViewById(R.id.search);
         message = findViewById(R.id.message);
@@ -57,10 +59,20 @@ public class StationPickerActivity extends Activity {
         search.addTextChangedListener(new TextWatcher() {
             @Override public void beforeTextChanged(CharSequence s, int a, int b, int c) {}
             @Override public void onTextChanged(CharSequence s, int a, int b, int c) {}
-            @Override public void afterTextChanged(Editable s) { showResults(); }
+            @Override public void afterTextChanged(Editable s) {
+                showResults();
+                if (search.hasFocus()) showSearchAtTop();
+            }
         });
         for (Gbfs.Station s : config.stations) addChosen(s);
         load();
+    }
+
+    /** Otherwise the keyboard covers the results. */
+    private void showSearchAtTop() {
+        ScrollView scroll = findViewById(R.id.scroll);
+        View card = findViewById(R.id.search_card);
+        scroll.post(() -> scroll.smoothScrollTo(0, card.getTop()));
     }
 
     private void load() {
@@ -97,12 +109,11 @@ public class StationPickerActivity extends Activity {
     private void showResults() {
         results.removeAllViews();
         if (all.isEmpty()) return;
-        String[] words = search.getText().toString().toLowerCase(Locale.ROOT).trim().split("\\s+");
+        String[] words = Gbfs.searchKey(search.getText().toString()).split("\\s+");
         int matches = 0;
         for (Gbfs.Station s : all) {
-            String name = s.name.toLowerCase(Locale.ROOT);
             boolean match = !isChosen(s.id);
-            for (String word : words) match &= name.contains(word);
+            for (String word : words) match &= s.key.contains(word);
             if (!match || ++matches > MAX_RESULTS) continue;
             Button add = (Button) getLayoutInflater().inflate(R.layout.picker_result, results, false);
             add.setText(s.name);
@@ -113,6 +124,7 @@ public class StationPickerActivity extends Activity {
                 }
                 addChosen(s);
                 showResults();
+                toast(getString(R.string.added, s.name)); // the list above may be scrolled out of view
             });
             results.addView(add);
         }
@@ -140,11 +152,25 @@ public class StationPickerActivity extends Activity {
         return false;
     }
 
+    @Override
+    public Object onRetainNonConfigurationInstance() {
+        if (config != null) readChosen();
+        return config;
+    }
+
     private void save() {
         if (chosen.getChildCount() == 0) {
             toast(getString(R.string.choose_one));
             return;
         }
+        readChosen();
+        config.save(this, widgetId);
+        setResult(RESULT_OK, new Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId));
+        BikeWidget.requestRefresh(this);
+        finish();
+    }
+
+    private void readChosen() {
         config.stations.clear();
         for (int i = 0; i < chosen.getChildCount(); i++) {
             View row = chosen.getChildAt(i);
@@ -152,10 +178,6 @@ public class StationPickerActivity extends Activity {
             String label = ((EditText) row.findViewById(R.id.label)).getText().toString().trim();
             config.stations.add(new Gbfs.Station(s.id, label.isEmpty() ? s.name : label));
         }
-        config.save(this, widgetId);
-        setResult(RESULT_OK, new Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId));
-        BikeWidget.requestRefresh(this);
-        finish();
     }
 
     private void toast(String text) {
