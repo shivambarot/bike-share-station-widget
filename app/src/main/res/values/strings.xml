@@ -19,7 +19,7 @@
 
     <string name="picker_title">Widget stations</string>
     <string name="your_stations">On this widget</string>
-    <string name="your_stations_help">Tap a name to change how it appears on the widget. Tap ✕ to remove a station.</string>
+    <string name="your_stations_help">To show a different station, remove one here and add another below.</string>
     <string name="label_hint">Name on the widget</string>
     <string name="remove">Remove %1$s</string>
     <string name="add_stations">Add stations</string>
@@ -30,12 +30,7 @@
     <string name="too_many">A widget can show up to %1$d stations.</string>
     <string name="choose_one">Choose at least one station.</string>
     <string name="loading">Loading stations…</string>
-    <string name="load_failed">Could not load stations. Check the connection and the address under Another city, then tap Load stations.</string>
-    <string name="other_city">Another city</string>
-    <string name="other_city_help">The widget can show other bike share systems too. Enter the address of the system\'s GBFS file, the open format that many cities publish. Changing system clears the stations above.</string>
-    <string name="system_hint">https://…/gbfs.json</string>
-    <string name="need_https">The address must start with https://</string>
-    <string name="load">Load stations</string>
+    <string name="load_failed">Could not load the list of stations. Check your connection and try again.</string>
     <string name="added">Added %1$s</string>
     <string name="save">Save</string>
     <string name="start_title">Get started</string>
@@ -50,8 +45,20 @@
     <string name="reading_dash_title">A dash (–)</string>
     <string name="reading_dash">The station has not reported a number.</string>
     <string name="tips_title">Good to know</string>
-    <string name="tips">• Tap the widget to update it at any time.\n• Touch and hold it to resize it. With more than three stations, make it taller so the text stays large.\n• A widget can show up to six stations, and you can add more than one widget.\n• Each update uses about 13 KB of data. There is no account, no ads and no tracking.</string>
-    <string name="about">Unofficial app, not affiliated with Bike Share Toronto. Station data: City of Toronto Open Data, or the other system you choose.</string>
+    <string name="tips">• Tap the widget to update it at any time.\n• Touch and hold it to resize it. With one or two stations you can make it quite small. With more, make it taller so the text stays large.\n• A widget can show up to six stations, and you can add more than one widget.\n• In Toronto, each update uses about 13 KB of data. New York uses about 1 MB, because its data file is much larger. There is no account, no ads and no tracking.</string>
+    <string name="about">Unofficial app, not affiliated with Bike Share Toronto, BIXI or Citi Bike. Station data: City of Toronto Open Data, BIXI Montréal and Citi Bike.</string>
     <string name="row_spoken">%1$s: %2$s bikes, %3$s docks</string>
     <string name="unknown">unknown</string>
+    <string name="city">City</string>
+    <string name="other_system">Your current system</string>
+    <string name="retry">Try again</string>
+    <string name="chosen_empty">No stations yet. Add one below.</string>
+    <string name="rename">Rename</string>
+    <string name="rename_station">Rename %1$s</string>
+    <string name="rename_title">Rename on the widget</string>
+    <string name="rename_help">This only changes the name you see on the widget, for example to make it shorter. It stays the same station.</string>
+    <string name="use_original">Original name</string>
+    <string name="bikes_inline">bikes</string>
+    <string name="docks_inline">docks</string>
+    <string name="hidden">%1$s · %2$d hidden</string>
 </resources>

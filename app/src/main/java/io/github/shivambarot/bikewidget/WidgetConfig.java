@@ -15,19 +15,13 @@ import java.util.Map;
 final class WidgetConfig {
     static final int MAX_STATIONS = 6;
 
-    /** Used until someone picks their own stations. Change these to ship different defaults. */
-    static final String DEFAULT_SYSTEM = "https://tor.publicbikesystem.net/ube/gbfs/v1/";
-    private static final String DEFAULT_STATUS = "https://tor.publicbikesystem.net/ube/gbfs/v1/en/station_status";
-    private static final String[][] DEFAULT_STATIONS = {
-            {"7033", "Union Station"},
-            {"7202", "City Hall"},
-            {"8026", "Ferry Terminal"},
-    };
+    /** Used until someone picks their own. */
+    private static final City DEFAULT = City.TORONTO;
 
     /** Address of the system's main GBFS file. */
-    String system = DEFAULT_SYSTEM;
+    String system = DEFAULT.system;
     /** Address of its live counts, found through {@link #system}. */
-    String status = DEFAULT_STATUS;
+    String status = DEFAULT.status;
     /** Station ids with the label to show, in display order. */
     final List<Gbfs.Station> stations = new ArrayList<>();
 
@@ -46,7 +40,7 @@ final class WidgetConfig {
             }
         } catch (JSONException notChosenYet) {
             config = new WidgetConfig();
-            for (String[] s : DEFAULT_STATIONS) config.stations.add(new Gbfs.Station(s[0], s[1]));
+            config.stations.addAll(DEFAULT.examples);
         }
         return config;
     }

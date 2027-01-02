@@ -11,6 +11,7 @@ import android.os.SystemClock;
 import android.text.format.DateUtils;
 import android.util.Log;
 import android.util.TypedValue;
+import android.view.View;
 import android.widget.RemoteViews;
 
 import org.json.JSONArray;
@@ -138,30 +139,45 @@ public class BikeWidget extends AppWidgetProvider {
     /** Draws the last saved numbers. A station with no number shows a dash. */
     private static void draw(Context context, int widgetId, String note) {
         JSONObject saved = WidgetConfig.lastCounts(context, widgetId);
-        RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.widget);
-        views.removeAllViews(R.id.rows);
         List<Gbfs.Station> stations = WidgetConfig.load(context, widgetId).stations;
-        float fontScale = context.getResources().getConfiguration().fontScale;
-        float header = Math.min(12 * fontScale, 16);
-        for (int view : new int[]{R.id.updated, R.id.bikes_head, R.id.docks_head}) textSize(views, view, header);
-        // Shrink the rows' text when many stations share a short widget.
-        int height = AppWidgetManager.getInstance(context).getAppWidgetOptions(widgetId)
-                .getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT);
-        float fits = height == 0 ? 20 : Math.max(9, (height - 20 - header * 1.35f) / stations.size() / 1.35f);
-        for (Gbfs.Station station : stations) {
+        Bundle options = AppWidgetManager.getInstance(context).getAppWidgetOptions(widgetId);
+        WidgetSize size = WidgetSize.of(
+                options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH),
+                options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT),
+                stations.size(), context.getResources().getConfiguration().fontScale);
+
+        RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.widget);
+        float density = context.getResources().getDisplayMetrics().density;
+        int side = Math.round(size.sidePadding * density);
+        int top = Math.round(size.topPadding * density);
+        views.setViewPadding(android.R.id.background, side, top, side, top);
+        for (int view : new int[]{R.id.updated, R.id.bikes_head, R.id.docks_head}) textSize(views, view, size.header);
+        int heads = size.narrow ? View.GONE : View.VISIBLE;
+        views.setViewVisibility(R.id.bikes_head, heads);
+        views.setViewVisibility(R.id.docks_head, heads);
+
+        views.removeAllViews(R.id.rows);
+        for (Gbfs.Station station : stations.subList(0, size.rows)) {
             JSONArray count = saved.optJSONArray(station.id);
-            RemoteViews row = new RemoteViews(context.getPackageName(), R.layout.widget_row);
+            RemoteViews row = new RemoteViews(context.getPackageName(),
+                    size.narrow ? R.layout.widget_row_narrow : R.layout.widget_row);
             row.setTextViewText(R.id.name, station.name);
             row.setTextViewText(R.id.bikes, number(count, 0));
             row.setTextViewText(R.id.docks, number(count, 1));
-            textSize(row, R.id.name, Math.min(15 * fontScale, fits));
-            textSize(row, R.id.bikes, Math.min(Math.min(20 * fontScale, 26), fits));
-            textSize(row, R.id.docks, Math.min(Math.min(20 * fontScale, 26), fits));
+            textSize(row, R.id.name, size.name);
+            textSize(row, R.id.bikes, size.number);
+            textSize(row, R.id.docks, size.number);
+            if (size.narrow) {
+                textSize(row, R.id.bikes_word, size.word);
+                textSize(row, R.id.docks_word, size.word);
+            }
             row.setContentDescription(R.id.row, context.getString(R.string.row_spoken, station.name,
                     spoken(context, count, 0), spoken(context, count, 1)));
             views.addView(R.id.rows, row);
         }
-        views.setTextViewText(R.id.updated, note != null ? note : lastUpdated(context, widgetId));
+        String corner = note != null ? note : lastUpdated(context, widgetId);
+        int hidden = stations.size() - size.rows;
+        views.setTextViewText(R.id.updated, hidden == 0 ? corner : context.getString(R.string.hidden, corner, hidden));
         views.setOnClickPendingIntent(android.R.id.background, PendingIntent.getBroadcast(context, 0,
                 refreshIntent(context), PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
         AppWidgetManager.getInstance(context).updateAppWidget(widgetId, views);

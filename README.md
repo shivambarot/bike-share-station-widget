@@ -2,23 +2,24 @@
 
 An Android home screen widget for **Bike Share Toronto**. It shows how many **bikes** and **docks** are available at the Toronto stations you choose, and updates every time you unlock your phone.
 
-This is an independent project, not an official Bike Share Toronto app.
+It works with BIXI in Montréal and Citi Bike in New York too. This is an independent project, not an official app of any of them.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/widget-dark.png">
-  <img src="docs/widget-light.png" width="420" alt="Widget listing Union Station, City Hall and Ferry Terminal, each with its number of available bikes and docks">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/toronto-dark.png">
+  <img src="docs/toronto-light.png" width="420" alt="Widget listing Union Station, City Hall and Ferry Terminal, each with its number of available bikes and docks">
 </picture>
 
-It starts with Union Station, City Hall and the Ferry Terminal, and you can change them in the app. It can also be set up for [other cities](#another-city).
+It starts with Union Station, City Hall and the Ferry Terminal, and you can change them in the app.
 
 ## Features
 
 - Shows one to six stations per widget. You can add several widgets, each with its own stations.
 - Updates when you unlock the phone, or when you tap the widget.
-- Lets you shorten station names to fit, and shrinks the text when many stations share a small widget.
-- Follows the phone's light or dark theme and can be resized.
+- Can be made small for one or two stations, and adjusts its text and layout to the size you choose.
+- Lets you rename stations on the widget, for example to shorten them.
+- Follows the phone's light or dark theme, in dark blue or off-white.
 - Keeps the last numbers and says "Offline" when there is no connection.
-- Has no account, ads, tracking or API key. It only contacts Bike Share Toronto's data feed, or the other system you choose.
+- Has no account, ads, tracking or API key. It only contacts the bike share system of the city you choose.
 
 ## Requirements
 
@@ -57,26 +58,31 @@ The app does not update itself. To update, download the new APK and install it o
 
 ## Choose your stations
 
-<img src="docs/choose-stations.png" width="270" alt="Settings screen with the chosen stations at the top and a search for more below">
+<img src="docs/choose-stations.png" width="270" alt="Settings screen with a choice of three cities, the chosen stations with Rename and remove buttons, and a search for more">
 
 Open the app and tap **Change stations**. On Android 12 or later you can also touch and hold the widget and choose its settings.
 
-- Search by street or place, and tap a station to add it.
-- Edit a name to change how it appears on the widget.
-- Tap ✕ to remove a station.
-- Tap **Save**.
+- **City:** choose Toronto, Montréal or New York.
+- **Add:** search by street or place, and tap a station.
+- **Remove:** tap ✕. To swap a station, remove it and add another.
+- **Rename:** changes only the name you see on the widget. It stays the same station.
+- Tap **Save** when you are done.
 
-### Another city
+### Cities
 
-The widget reads [GBFS](https://gbfs.org), the open format that many bike share systems publish. At the bottom of the settings screen, enter the address of the system's main GBFS file and tap **Load stations**. MobilityData keeps a [list of systems](https://github.com/MobilityData/gbfs/blob/master/systems.csv) with their addresses, in the "Auto-Discovery URL" column.
+| City | System | Light | Dark | Data per update |
+| --- | --- | --- | --- | --- |
+| Toronto | Bike Share Toronto | <img src="docs/toronto-light.png" width="230" alt="Toronto widget, light"> | <img src="docs/toronto-dark.png" width="230" alt="Toronto widget, dark"> | about 13 KB |
+| Montréal | BIXI | <img src="docs/montreal-light.png" width="230" alt="Montréal widget, light"> | <img src="docs/montreal-dark.png" width="230" alt="Montréal widget, dark"> | about 70 KB, more in summer |
+| New York | Citi Bike | <img src="docs/newyork-light.png" width="230" alt="New York widget, light"> | <img src="docs/newyork-dark.png" width="230" alt="New York widget, dark"> | about 1 MB |
 
-| System | Address |
-| --- | --- |
-| Bike Share Toronto (default) | `https://tor.publicbikesystem.net/ube/gbfs/v1/` |
-| Citi Bike, New York | `https://gbfs.lyft.com/gbfs/2.3/bkn/gbfs.json` |
-| BIXI, Montréal | `https://gbfs.velobixi.com/gbfs/gbfs.json` |
+New York uses much more data because its system only offers one large, uncompressed file for all stations. Keep that in mind on a limited mobile plan.
 
-Toronto and New York were tested in the app. Systems that need an API key are not supported.
+### Make it smaller
+
+<img src="docs/small.png" width="200" alt="Small widget with one station, showing its bikes and docks below its name">
+
+Touch and hold the widget, then drag its edges. With one or two stations it can be very small. If a widget is too small for all its stations, it shows as many as fit and says how many are hidden.
 
 ## Troubleshooting
 
@@ -97,13 +103,15 @@ Each update downloads the system's `station_status` feed, about 13 KB for Toront
 | File | What it does |
 | --- | --- |
 | `BikeWidget.java` | Draws the widget and handles unlocks and taps |
-| `WidgetConfig.java` | Saves each widget's stations and last numbers, and holds the defaults |
+| `City.java` | The cities people can choose, with their data addresses and example stations |
+| `WidgetConfig.java` | Saves each widget's stations and last numbers |
+| `WidgetSize.java` | Works out the layout and text sizes that fit a widget |
 | `Gbfs.java` | Reads GBFS versions 1, 2 and 3 |
 | `Http.java` | Downloads the feeds |
 | `StationPickerActivity.java` | The settings screen |
 | `MainActivity.java` | The app's first screen |
 
-To ship different default stations, edit the `DEFAULT_` values in `WidgetConfig.java`. Colours are in `res/values/styles.xml` and `res/values-night/colors.xml`.
+To add a city, add an entry to `City.java`. Any system that publishes [GBFS](https://gbfs.org), the open format many bike share systems use, should work if it does not need an API key. MobilityData keeps a [list of systems](https://github.com/MobilityData/gbfs/blob/master/systems.csv) with their addresses. Colours are in `res/values/styles.xml` and `res/values-night/colors.xml`.
 
 ## Build it yourself
 
@@ -130,9 +138,9 @@ Run the tests with `./gradlew :app:testDebugUnitTest`.
 
 ## Data and credits
 
-Toronto station data comes from Bike Share Toronto through [City of Toronto Open Data](https://open.toronto.ca/dataset/bike-share-toronto/). Contains information licensed under the Open Government Licence – Toronto. Other systems have their own terms.
+Toronto station data comes from Bike Share Toronto through [City of Toronto Open Data](https://open.toronto.ca/dataset/bike-share-toronto/). Contains information licensed under the Open Government Licence – Toronto. Montréal data comes from [BIXI](https://bixi.com/en/open-data/) and New York data from [Citi Bike](https://citibikenyc.com/system-data), under their own terms.
 
-This is an independent project. It is not affiliated with Bike Share Toronto, the City of Toronto or any other operator.
+This is an independent project. It is not affiliated with Bike Share Toronto, the City of Toronto, BIXI, Citi Bike or any other operator.
 
 ## License
 

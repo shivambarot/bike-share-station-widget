@@ -17,8 +17,8 @@ android {
         // manifest receiver in apps targeting 25 or lower. Raising this stops the
         // refresh on unlock unless a permanently running service is added.
         targetSdk = 25
-        versionCode = 2
-        versionName = "1.1"
+        versionCode = 3
+        versionName = "1.2"
     }
     if (signing.isNotEmpty()) {
         signingConfigs.create("release") {

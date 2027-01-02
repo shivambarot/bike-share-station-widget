@@ -20,6 +20,15 @@
             android:paddingBottom="24dp">
             <TextView style="@style/Title" android:text="@string/picker_title" />
             <LinearLayout style="@style/Card">
+                <TextView style="@style/Section" android:text="@string/city" />
+                <LinearLayout
+                    android:id="@+id/cities"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:orientation="vertical" />
+            </LinearLayout>
+            <LinearLayout style="@style/Card">
                 <TextView style="@style/Section" android:text="@string/your_stations" />
                 <TextView style="@style/Body" android:text="@string/your_stations_help" />
                 <LinearLayout
@@ -28,6 +37,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
                     android:orientation="vertical" />
+                <TextView android:id="@+id/chosen_empty" style="@style/Body" android:text="@string/chosen_empty" android:visibility="gone" />
             </LinearLayout>
             <LinearLayout android:id="@+id/search_card" style="@style/Card">
                 <TextView style="@style/Section" android:text="@string/add_stations" />
@@ -39,23 +49,13 @@
                     android:imeOptions="actionDone"
                     android:inputType="text" />
                 <TextView android:id="@+id/message" style="@style/Body" />
+                <Button android:id="@+id/retry" style="@style/Secondary" android:text="@string/retry" android:visibility="gone" />
                 <LinearLayout
                     android:id="@+id/results"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
                     android:orientation="vertical" />
-            </LinearLayout>
-            <LinearLayout style="@style/Card">
-                <TextView style="@style/Section" android:text="@string/other_city" />
-                <TextView style="@style/Body" android:text="@string/other_city_help" />
-                <EditText
-                    android:id="@+id/system"
-                    style="@style/Field"
-                    android:layout_marginTop="12dp"
-                    android:hint="@string/system_hint"
-                    android:inputType="textUri" />
-                <Button android:id="@+id/load" style="@style/Secondary" android:layout_marginTop="12dp" android:text="@string/load" />
             </LinearLayout>
         </LinearLayout>
     </ScrollView>
